@@ -1,0 +1,45 @@
+import { useState, useEffect } from "react";
+
+function App() {
+  const [name, setName] = useState("");
+  const [names, setNames] = useState([]);
+
+  const fetchNames = async () => {
+    const res = await fetch("http://localhost:5000/names");
+    const data = await res.json();
+    setNames(data);
+  };
+
+  const addName = async () => {
+    await fetch("http://localhost:5000/names", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name }),
+    });
+    setName("");
+    fetchNames();
+  };
+
+  useEffect(() => {
+    fetchNames();
+  }, []);
+
+  return (
+    <div style={{ padding: "20px" }}>
+      <h1>Name Registry</h1>
+      <input
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        placeholder="Enter name"
+      />
+      <button onClick={addName}>Add</button>
+      <ul>
+        {names.map((n, i) => (
+          <li key={i}>{n.name}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default App;
