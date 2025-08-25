@@ -6,14 +6,23 @@ function App() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const res = await fetch("http://localhost:6000/api/names", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name }),
-    });
-    const data = await res.json();
-    setMessage(data.message);
-    setName("");
+    try {
+      const res = await fetch("/api/names", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+
+      if (!res.ok) {
+        throw new Error("Failed to save name");
+      }
+
+      const data = await res.json();
+      setMessage(`Saved: ${data.name}`);
+      setName("");
+    } catch (err) {
+      setMessage(`Error: ${err.message}`);
+    }
   };
 
   return (
@@ -35,3 +44,4 @@ function App() {
 }
 
 export default App;
+
